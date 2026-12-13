@@ -3,6 +3,7 @@ use crate::syntax::AttrInitializerContext;
 use crate::syntax::parse_attribute_initializer;
 use crate::syntax::parse_error::expected_attribute;
 use crate::syntax::parse_error::expected_vue_directive_argument;
+use crate::syntax::parse_error::expected_vue_modifier;
 use crate::syntax::parse_error::expected_vue_v_for_binding;
 use crate::syntax::parse_error::expected_vue_v_for_binding_separator;
 use crate::syntax::parse_error::expected_vue_v_for_default;
@@ -102,9 +103,10 @@ pub(crate) fn parse_vue_v_on_shorthand_directive(p: &mut HtmlParser) -> ParsedSy
         p.error(expected_vue_directive_argument(p, last_trivia.text_range()));
         return Present(m.complete(p, VUE_BOGUS_DIRECTIVE));
     }
+    // `@>` or `#/>`: the argument is missing
     parse_vue_dynamic_argument(p)
         .or_else(|| parse_vue_static_argument(p))
-        .ok();
+        .or_add_diagnostic(p, expected_vue_directive_argument);
     VueModifierList.parse_list(p);
     if p.at(T![=]) {
         parse_attribute_initializer(p, AttrInitializerContext::Regular).ok();
@@ -131,9 +133,10 @@ pub(crate) fn parse_vue_v_slot_shorthand_directive(p: &mut HtmlParser) -> Parsed
         p.error(expected_vue_directive_argument(p, last_trivia.text_range()));
         return Present(m.complete(p, VUE_BOGUS_DIRECTIVE));
     }
+    // `@>` or `#/>`: the argument is missing
     parse_vue_dynamic_argument(p)
         .or_else(|| parse_vue_static_argument(p))
-        .ok();
+        .or_add_diagnostic(p, expected_vue_directive_argument);
     VueModifierList.parse_list(p);
     if p.at(T![=]) {
         parse_attribute_initializer(p, AttrInitializerContext::Regular).ok();
@@ -172,9 +175,13 @@ fn parse_vue_directive_argument(p: &mut HtmlParser) -> ParsedSyntax {
 }
 
 fn parse_vue_static_argument(p: &mut HtmlParser) -> ParsedSyntax {
+    if !p.at(HTML_LITERAL) {
+        return Absent;
+    }
+
     let m = p.start();
 
-    p.expect_with_context(HTML_LITERAL, super::inside_tag_context(p));
+    p.bump_with_context(HTML_LITERAL, super::inside_tag_context(p));
 
     Present(m.complete(p, VUE_STATIC_ARGUMENT))
 }
@@ -235,8 +242,11 @@ fn parse_vue_modifier(p: &mut HtmlParser) -> ParsedSyntax {
     if p.at(T![:]) {
         // `:` is actually a valid modifier, for example `@keydown.:`
         p.bump_remap_with_context(HTML_LITERAL, super::inside_tag_context(p));
+    } else if p.at(HTML_LITERAL) {
+        p.bump_with_context(HTML_LITERAL, super::inside_tag_context(p));
     } else {
-        p.expect_with_context(HTML_LITERAL, super::inside_tag_context(p));
+        // `@click.>`: the modifier name is missing
+        p.error(expected_vue_modifier(p, p.cur_range()));
     }
 
     Present(m.complete(p, VUE_MODIFIER))

@@ -140,6 +140,10 @@ pub(crate) fn expected_vue_directive_argument(p: &HtmlParser, range: TextRange) 
     expected_node("vue directive argument", range, p).into_diagnostic(p)
 }
 
+pub(crate) fn expected_vue_modifier(p: &HtmlParser, range: TextRange) -> ParseDiagnostic {
+    expected_node("vue directive modifier", range, p).into_diagnostic(p)
+}
+
 pub(crate) fn disabled_angular(p: &HtmlParser, range: TextRange) -> ParseDiagnostic {
     p.err_builder("This looks like Angular syntax, but this is not an Angular file.", range).with_hint(markup!("Remove it or rename this file to have the "<Emphasis>".component.html"</Emphasis>" file extension."))
 }

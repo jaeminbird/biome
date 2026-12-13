@@ -1,0 +1,391 @@
+---
+source: crates/biome_html_parser/tests/spec_test.rs
+expression: snapshot
+---
+
+## Input
+
+```vue
+<template>
+	<Foo @>
+	<Foo #/>
+	<Foo @="handleClick" />
+	<Foo @click. />
+	<Foo @click.prevent.>
+	</Foo></Foo>
+</template>
+
+```
+
+
+## AST
+
+```
+HtmlRoot {
+    bom_token: missing (optional),
+    frontmatter: missing (optional),
+    items: HtmlRootItemList [
+        HtmlElement {
+            opening_element: HtmlOpeningElement {
+                l_angle_token: L_ANGLE@0..1 "<" [] [],
+                name: HtmlTagName {
+                    value_token: TEMPLATE_KW@1..9 "template" [] [],
+                },
+                attributes: HtmlAttributeList [],
+                r_angle_token: R_ANGLE@9..10 ">" [] [],
+            },
+            children: HtmlElementList [
+                HtmlElement {
+                    opening_element: HtmlOpeningElement {
+                        l_angle_token: L_ANGLE@10..13 "<" [Newline("\n"), Whitespace("\t")] [],
+                        name: HtmlComponentName {
+                            value_token: HTML_COMPONENT_LITERAL@13..17 "Foo" [] [Whitespace(" ")],
+                        },
+                        attributes: HtmlAttributeList [
+                            VueVOnShorthandDirective {
+                                at_token: AT@17..18 "@" [] [],
+                                arg: missing (required),
+                                modifiers: VueModifierList [],
+                                initializer: missing (optional),
+                            },
+                        ],
+                        r_angle_token: R_ANGLE@18..19 ">" [] [],
+                    },
+                    children: HtmlElementList [
+                        HtmlSelfClosingElement {
+                            l_angle_token: L_ANGLE@19..22 "<" [Newline("\n"), Whitespace("\t")] [],
+                            name: HtmlComponentName {
+                                value_token: HTML_COMPONENT_LITERAL@22..26 "Foo" [] [Whitespace(" ")],
+                            },
+                            attributes: HtmlAttributeList [
+                                VueVSlotShorthandDirective {
+                                    hash_token: HASH@26..27 "#" [] [],
+                                    arg: missing (required),
+                                    modifiers: VueModifierList [],
+                                    initializer: missing (optional),
+                                },
+                            ],
+                            slash_token: SLASH@27..28 "/" [] [],
+                            r_angle_token: R_ANGLE@28..29 ">" [] [],
+                        },
+                        HtmlSelfClosingElement {
+                            l_angle_token: L_ANGLE@29..32 "<" [Newline("\n"), Whitespace("\t")] [],
+                            name: HtmlComponentName {
+                                value_token: HTML_COMPONENT_LITERAL@32..36 "Foo" [] [Whitespace(" ")],
+                            },
+                            attributes: HtmlAttributeList [
+                                VueVOnShorthandDirective {
+                                    at_token: AT@36..37 "@" [] [],
+                                    arg: missing (required),
+                                    modifiers: VueModifierList [],
+                                    initializer: HtmlAttributeInitializerClause {
+                                        eq_token: EQ@37..38 "=" [] [],
+                                        value: HtmlString {
+                                            value_token: HTML_STRING_LITERAL@38..52 "\"handleClick\"" [] [Whitespace(" ")],
+                                        },
+                                    },
+                                },
+                            ],
+                            slash_token: SLASH@52..53 "/" [] [],
+                            r_angle_token: R_ANGLE@53..54 ">" [] [],
+                        },
+                        HtmlSelfClosingElement {
+                            l_angle_token: L_ANGLE@54..57 "<" [Newline("\n"), Whitespace("\t")] [],
+                            name: HtmlComponentName {
+                                value_token: HTML_COMPONENT_LITERAL@57..61 "Foo" [] [Whitespace(" ")],
+                            },
+                            attributes: HtmlAttributeList [
+                                VueVOnShorthandDirective {
+                                    at_token: AT@61..62 "@" [] [],
+                                    arg: VueStaticArgument {
+                                        name_token: HTML_LITERAL@62..67 "click" [] [],
+                                    },
+                                    modifiers: VueModifierList [
+                                        VueModifier {
+                                            dot_token: DOT@67..69 "." [] [Whitespace(" ")],
+                                            modifier_token: missing (required),
+                                        },
+                                    ],
+                                    initializer: missing (optional),
+                                },
+                            ],
+                            slash_token: SLASH@69..70 "/" [] [],
+                            r_angle_token: R_ANGLE@70..71 ">" [] [],
+                        },
+                        HtmlElement {
+                            opening_element: HtmlOpeningElement {
+                                l_angle_token: L_ANGLE@71..74 "<" [Newline("\n"), Whitespace("\t")] [],
+                                name: HtmlComponentName {
+                                    value_token: HTML_COMPONENT_LITERAL@74..78 "Foo" [] [Whitespace(" ")],
+                                },
+                                attributes: HtmlAttributeList [
+                                    VueVOnShorthandDirective {
+                                        at_token: AT@78..79 "@" [] [],
+                                        arg: VueStaticArgument {
+                                            name_token: HTML_LITERAL@79..84 "click" [] [],
+                                        },
+                                        modifiers: VueModifierList [
+                                            VueModifier {
+                                                dot_token: DOT@84..85 "." [] [],
+                                                modifier_token: HTML_LITERAL@85..92 "prevent" [] [],
+                                            },
+                                            VueModifier {
+                                                dot_token: DOT@92..93 "." [] [],
+                                                modifier_token: missing (required),
+                                            },
+                                        ],
+                                        initializer: missing (optional),
+                                    },
+                                ],
+                                r_angle_token: R_ANGLE@93..94 ">" [] [],
+                            },
+                            children: HtmlElementList [],
+                            closing_element: HtmlClosingElement {
+                                l_angle_token: L_ANGLE@94..97 "<" [Newline("\n"), Whitespace("\t")] [],
+                                slash_token: SLASH@97..98 "/" [] [],
+                                name: HtmlComponentName {
+                                    value_token: HTML_COMPONENT_LITERAL@98..101 "Foo" [] [],
+                                },
+                                r_angle_token: R_ANGLE@101..102 ">" [] [],
+                            },
+                        },
+                    ],
+                    closing_element: HtmlClosingElement {
+                        l_angle_token: L_ANGLE@102..103 "<" [] [],
+                        slash_token: SLASH@103..104 "/" [] [],
+                        name: HtmlComponentName {
+                            value_token: HTML_COMPONENT_LITERAL@104..107 "Foo" [] [],
+                        },
+                        r_angle_token: R_ANGLE@107..108 ">" [] [],
+                    },
+                },
+            ],
+            closing_element: HtmlClosingElement {
+                l_angle_token: L_ANGLE@108..110 "<" [Newline("\n")] [],
+                slash_token: SLASH@110..111 "/" [] [],
+                name: HtmlTagName {
+                    value_token: TEMPLATE_KW@111..119 "template" [] [],
+                },
+                r_angle_token: R_ANGLE@119..120 ">" [] [],
+            },
+        },
+    ],
+    eof_token: EOF@120..121 "" [Newline("\n")] [],
+}
+```
+
+## CST
+
+```
+0: HTML_ROOT@0..121
+  0: (empty)
+  1: (empty)
+  2: HTML_ROOT_ITEM_LIST@0..120
+    0: HTML_ELEMENT@0..120
+      0: HTML_OPENING_ELEMENT@0..10
+        0: L_ANGLE@0..1 "<" [] []
+        1: HTML_TAG_NAME@1..9
+          0: TEMPLATE_KW@1..9 "template" [] []
+        2: HTML_ATTRIBUTE_LIST@9..9
+        3: R_ANGLE@9..10 ">" [] []
+      1: HTML_ELEMENT_LIST@10..108
+        0: HTML_ELEMENT@10..108
+          0: HTML_OPENING_ELEMENT@10..19
+            0: L_ANGLE@10..13 "<" [Newline("\n"), Whitespace("\t")] []
+            1: HTML_COMPONENT_NAME@13..17
+              0: HTML_COMPONENT_LITERAL@13..17 "Foo" [] [Whitespace(" ")]
+            2: HTML_ATTRIBUTE_LIST@17..18
+              0: VUE_V_ON_SHORTHAND_DIRECTIVE@17..18
+                0: AT@17..18 "@" [] []
+                1: (empty)
+                2: VUE_MODIFIER_LIST@18..18
+                3: (empty)
+            3: R_ANGLE@18..19 ">" [] []
+          1: HTML_ELEMENT_LIST@19..102
+            0: HTML_SELF_CLOSING_ELEMENT@19..29
+              0: L_ANGLE@19..22 "<" [Newline("\n"), Whitespace("\t")] []
+              1: HTML_COMPONENT_NAME@22..26
+                0: HTML_COMPONENT_LITERAL@22..26 "Foo" [] [Whitespace(" ")]
+              2: HTML_ATTRIBUTE_LIST@26..27
+                0: VUE_V_SLOT_SHORTHAND_DIRECTIVE@26..27
+                  0: HASH@26..27 "#" [] []
+                  1: (empty)
+                  2: VUE_MODIFIER_LIST@27..27
+                  3: (empty)
+              3: SLASH@27..28 "/" [] []
+              4: R_ANGLE@28..29 ">" [] []
+            1: HTML_SELF_CLOSING_ELEMENT@29..54
+              0: L_ANGLE@29..32 "<" [Newline("\n"), Whitespace("\t")] []
+              1: HTML_COMPONENT_NAME@32..36
+                0: HTML_COMPONENT_LITERAL@32..36 "Foo" [] [Whitespace(" ")]
+              2: HTML_ATTRIBUTE_LIST@36..52
+                0: VUE_V_ON_SHORTHAND_DIRECTIVE@36..52
+                  0: AT@36..37 "@" [] []
+                  1: (empty)
+                  2: VUE_MODIFIER_LIST@37..37
+                  3: HTML_ATTRIBUTE_INITIALIZER_CLAUSE@37..52
+                    0: EQ@37..38 "=" [] []
+                    1: HTML_STRING@38..52
+                      0: HTML_STRING_LITERAL@38..52 "\"handleClick\"" [] [Whitespace(" ")]
+              3: SLASH@52..53 "/" [] []
+              4: R_ANGLE@53..54 ">" [] []
+            2: HTML_SELF_CLOSING_ELEMENT@54..71
+              0: L_ANGLE@54..57 "<" [Newline("\n"), Whitespace("\t")] []
+              1: HTML_COMPONENT_NAME@57..61
+                0: HTML_COMPONENT_LITERAL@57..61 "Foo" [] [Whitespace(" ")]
+              2: HTML_ATTRIBUTE_LIST@61..69
+                0: VUE_V_ON_SHORTHAND_DIRECTIVE@61..69
+                  0: AT@61..62 "@" [] []
+                  1: VUE_STATIC_ARGUMENT@62..67
+                    0: HTML_LITERAL@62..67 "click" [] []
+                  2: VUE_MODIFIER_LIST@67..69
+                    0: VUE_MODIFIER@67..69
+                      0: DOT@67..69 "." [] [Whitespace(" ")]
+                      1: (empty)
+                  3: (empty)
+              3: SLASH@69..70 "/" [] []
+              4: R_ANGLE@70..71 ">" [] []
+            3: HTML_ELEMENT@71..102
+              0: HTML_OPENING_ELEMENT@71..94
+                0: L_ANGLE@71..74 "<" [Newline("\n"), Whitespace("\t")] []
+                1: HTML_COMPONENT_NAME@74..78
+                  0: HTML_COMPONENT_LITERAL@74..78 "Foo" [] [Whitespace(" ")]
+                2: HTML_ATTRIBUTE_LIST@78..93
+                  0: VUE_V_ON_SHORTHAND_DIRECTIVE@78..93
+                    0: AT@78..79 "@" [] []
+                    1: VUE_STATIC_ARGUMENT@79..84
+                      0: HTML_LITERAL@79..84 "click" [] []
+                    2: VUE_MODIFIER_LIST@84..93
+                      0: VUE_MODIFIER@84..92
+                        0: DOT@84..85 "." [] []
+                        1: HTML_LITERAL@85..92 "prevent" [] []
+                      1: VUE_MODIFIER@92..93
+                        0: DOT@92..93 "." [] []
+                        1: (empty)
+                    3: (empty)
+                3: R_ANGLE@93..94 ">" [] []
+              1: HTML_ELEMENT_LIST@94..94
+              2: HTML_CLOSING_ELEMENT@94..102
+                0: L_ANGLE@94..97 "<" [Newline("\n"), Whitespace("\t")] []
+                1: SLASH@97..98 "/" [] []
+                2: HTML_COMPONENT_NAME@98..101
+                  0: HTML_COMPONENT_LITERAL@98..101 "Foo" [] []
+                3: R_ANGLE@101..102 ">" [] []
+          2: HTML_CLOSING_ELEMENT@102..108
+            0: L_ANGLE@102..103 "<" [] []
+            1: SLASH@103..104 "/" [] []
+            2: HTML_COMPONENT_NAME@104..107
+              0: HTML_COMPONENT_LITERAL@104..107 "Foo" [] []
+            3: R_ANGLE@107..108 ">" [] []
+      2: HTML_CLOSING_ELEMENT@108..120
+        0: L_ANGLE@108..110 "<" [Newline("\n")] []
+        1: SLASH@110..111 "/" [] []
+        2: HTML_TAG_NAME@111..119
+          0: TEMPLATE_KW@111..119 "template" [] []
+        3: R_ANGLE@119..120 ">" [] []
+  3: EOF@120..121 "" [Newline("\n")] []
+
+```
+
+## Diagnostics
+
+```
+missing-directive-argument.vue:2:8 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a vue directive argument but instead found '>'.
+  
+    1 │ <template>
+  > 2 │ 	<Foo @>
+      │ 	      ^
+    3 │ 	<Foo #/>
+    4 │ 	<Foo @="handleClick" />
+  
+  i Expected a vue directive argument here.
+  
+    1 │ <template>
+  > 2 │ 	<Foo @>
+      │ 	      ^
+    3 │ 	<Foo #/>
+    4 │ 	<Foo @="handleClick" />
+  
+missing-directive-argument.vue:3:8 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a vue directive argument but instead found '/'.
+  
+    1 │ <template>
+    2 │ 	<Foo @>
+  > 3 │ 	<Foo #/>
+      │ 	      ^
+    4 │ 	<Foo @="handleClick" />
+    5 │ 	<Foo @click. />
+  
+  i Expected a vue directive argument here.
+  
+    1 │ <template>
+    2 │ 	<Foo @>
+  > 3 │ 	<Foo #/>
+      │ 	      ^
+    4 │ 	<Foo @="handleClick" />
+    5 │ 	<Foo @click. />
+  
+missing-directive-argument.vue:4:8 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a vue directive argument but instead found '='.
+  
+    2 │ 	<Foo @>
+    3 │ 	<Foo #/>
+  > 4 │ 	<Foo @="handleClick" />
+      │ 	      ^
+    5 │ 	<Foo @click. />
+    6 │ 	<Foo @click.prevent.>
+  
+  i Expected a vue directive argument here.
+  
+    2 │ 	<Foo @>
+    3 │ 	<Foo #/>
+  > 4 │ 	<Foo @="handleClick" />
+      │ 	      ^
+    5 │ 	<Foo @click. />
+    6 │ 	<Foo @click.prevent.>
+  
+missing-directive-argument.vue:5:15 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a vue directive modifier but instead found '/'.
+  
+    3 │ 	<Foo #/>
+    4 │ 	<Foo @="handleClick" />
+  > 5 │ 	<Foo @click. />
+      │ 	             ^
+    6 │ 	<Foo @click.prevent.>
+    7 │ 	</Foo></Foo>
+  
+  i Expected a vue directive modifier here.
+  
+    3 │ 	<Foo #/>
+    4 │ 	<Foo @="handleClick" />
+  > 5 │ 	<Foo @click. />
+      │ 	             ^
+    6 │ 	<Foo @click.prevent.>
+    7 │ 	</Foo></Foo>
+  
+missing-directive-argument.vue:6:22 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Expected a vue directive modifier but instead found '>'.
+  
+    4 │ 	<Foo @="handleClick" />
+    5 │ 	<Foo @click. />
+  > 6 │ 	<Foo @click.prevent.>
+      │ 	                    ^
+    7 │ 	</Foo></Foo>
+    8 │ </template>
+  
+  i Expected a vue directive modifier here.
+  
+    4 │ 	<Foo @="handleClick" />
+    5 │ 	<Foo @click. />
+  > 6 │ 	<Foo @click.prevent.>
+      │ 	                    ^
+    7 │ 	</Foo></Foo>
+    8 │ </template>
+  
+```
