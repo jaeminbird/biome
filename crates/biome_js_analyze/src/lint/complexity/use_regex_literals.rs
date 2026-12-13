@@ -7,13 +7,17 @@ use biome_js_factory::make::js_regex_literal_expression;
 use biome_js_semantic::SemanticModel;
 use biome_js_syntax::{
     AnyJsCallArgument, AnyJsExpression, AnyJsLiteralExpression, JsCallArguments,
-    JsComputedMemberExpression, JsNewOrCallExpression, JsSyntaxKind, JsSyntaxToken,
-    global_identifier, static_value::StaticValue,
+    JsComputedMemberExpression, JsExpressionStatement, JsNewOrCallExpression, JsSyntaxKind,
+    JsSyntaxToken, global_identifier, static_value::StaticValue,
 };
 use biome_rowan::{AstNode, AstSeparatedList, BatchMutationExt, SyntaxError, TextRange, TokenText};
 use biome_rule_options::use_regex_literals::UseRegexLiteralsOptions;
 
-use crate::{JsRuleAction, services::semantic::Semantic};
+use crate::{
+    JsRuleAction,
+    ast_utils::{replace_with_preceding_semicolon, starts_unterminated_statement},
+    services::semantic::Semantic,
+};
 
 declare_lint_rule! {
     /// Enforce the use of the regular expression literals instead of the RegExp constructor if possible.
@@ -130,7 +134,16 @@ impl Rule for UseRegexLiterals {
             js_regex_literal_expression(token),
         ));
         let mut mutation = ctx.root().begin();
-        mutation.replace_node(prev, next);
+        if starts_unterminated_statement(&prev) {
+            // `foo` followed by `/a/.test(s)` on the next line would divide `foo`.
+            let statement = prev
+                .syntax()
+                .ancestors()
+                .find_map(JsExpressionStatement::cast)?;
+            replace_with_preceding_semicolon(&mut mutation, &statement, &prev, next)?;
+        } else {
+            mutation.replace_node(prev, next);
+        }
 
         Some(JsRuleAction::new(
             ctx.metadata().action_category(ctx.category(), ctx.group()),

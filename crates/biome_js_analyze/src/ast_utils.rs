@@ -193,7 +193,19 @@ const CONTROL_FLOW_STATEMENT_KINDS: SyntaxKindSet<JsLanguage> = JsIfStatement::K
 /// Returns `true` if a `(` or `-` after `token` starts a new statement instead of
 /// continuing an expression.
 fn terminates_statement(token: &JsSyntaxToken) -> bool {
-    if STATEMENT_TERMINATORS.contains(token.kind()) {
+    if STATEMENT_TERMINATORS.contains(token.kind()) || token.kind() == JsSyntaxKind::JS_SHEBANG {
+        return true;
+    }
+    // No expression can continue a `break`, `continue` or `debugger` statement,
+    // so the line break after one always ends it.
+    if token.parent().is_some_and(|parent| {
+        matches!(
+            parent.kind(),
+            JsSyntaxKind::JS_BREAK_STATEMENT
+                | JsSyntaxKind::JS_CONTINUE_STATEMENT
+                | JsSyntaxKind::JS_DEBUGGER_STATEMENT
+        )
+    }) {
         return true;
     }
     match token.kind() {

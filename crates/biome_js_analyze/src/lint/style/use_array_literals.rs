@@ -5,13 +5,18 @@ use biome_console::markup;
 use biome_diagnostics::Severity;
 use biome_js_factory::make::{self};
 use biome_js_syntax::{
-    AnyJsCallArgument, AnyJsExpression, AnyTsType, AnyTsVariableAnnotation, JsInitializerClause,
-    JsNewOrCallExpression, JsSyntaxKind, JsVariableDeclarator, T, global_identifier,
+    AnyJsCallArgument, AnyJsExpression, AnyTsType, AnyTsVariableAnnotation, JsExpressionStatement,
+    JsInitializerClause, JsLanguage, JsNewOrCallExpression, JsSyntaxKind, JsVariableDeclarator, T,
+    global_identifier,
 };
-use biome_rowan::{AstNode, AstSeparatedList, BatchMutationExt};
+use biome_rowan::{AstNode, AstSeparatedList, BatchMutation, BatchMutationExt};
 use biome_rule_options::use_array_literals::UseArrayLiteralsOptions;
 
-use crate::{JsRuleAction, services::semantic::Semantic};
+use crate::{
+    JsRuleAction,
+    ast_utils::{replace_with_preceding_semicolon, starts_unterminated_statement},
+    services::semantic::Semantic,
+};
 
 declare_lint_rule! {
     /// Disallow Array constructors.
@@ -259,11 +264,11 @@ impl Rule for UseArrayLiterals {
                 .into();
 
                 // replace array with as+satisfies expression
-                mutation.replace_node::<AnyJsExpression>(node.clone().into(), new_node_with_cast);
+                replace_expression(&mut mutation, node.clone().into(), new_node_with_cast)?;
             }
         } else {
             // type param does not need to be preserved, only replace array
-            mutation.replace_node::<AnyJsExpression>(node.clone().into(), new_node.into());
+            replace_expression(&mut mutation, node.clone().into(), new_node.into())?;
         }
         Some(JsRuleAction::new(
             ctx.metadata().action_category(ctx.category(), ctx.group()),
@@ -271,6 +276,28 @@ impl Rule for UseArrayLiterals {
             markup! { "Use an array literal." }.to_owned(),
             mutation,
         ))
+    }
+}
+
+/// Replaces `node` with `replacement`, which starts with `[`.
+///
+/// When `node` starts an expression statement and the previous statement has no
+/// semicolon, a `;` is inserted first: `new Array(1, 2).forEach(f)` on the line
+/// after `foo` would otherwise become `[1, 2].forEach(f)`, which indexes into `foo`.
+fn replace_expression(
+    mutation: &mut BatchMutation<JsLanguage>,
+    node: AnyJsExpression,
+    replacement: AnyJsExpression,
+) -> Option<()> {
+    if starts_unterminated_statement(&node) {
+        let statement = node
+            .syntax()
+            .ancestors()
+            .find_map(JsExpressionStatement::cast)?;
+        replace_with_preceding_semicolon(mutation, &statement, &node, replacement)
+    } else {
+        mutation.replace_node(node, replacement);
+        Some(())
     }
 }
 

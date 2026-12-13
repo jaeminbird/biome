@@ -1,0 +1,212 @@
+---
+source: crates/biome_js_analyze/tests/spec_tests.rs
+expression: invalidAsi.js
+---
+# Input
+```js
+// should generate diagnostics
+const a = foo()
+new RegExp("ab").test(s)
+
+const b = foo()
+RegExp("cd", "g").exec(s)
+
+foo
+// comment
+new RegExp("ef").test(s)
+
+function nested() {
+	foo
+	new RegExp("gh").test(s)
+}
+
+foo
+new RegExp("ij").test(s) // comment
+
+foo;
+new RegExp("kl").test(s)
+
+{
+	new RegExp("mn").test(s)
+}
+
+```
+
+# Diagnostics
+```
+invalidAsi.js:3:1 lint/complexity/useRegexLiterals  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Use a regular expression literal instead of the RegExp constructor.
+  
+    1 │ // should generate diagnostics
+    2 │ const a = foo()
+  > 3 │ new RegExp("ab").test(s)
+      │ ^^^^^^^^^^^^^^^^
+    4 │ 
+    5 │ const b = foo()
+  
+  i Regular expression literals avoid some escaping required in a string literal, and are easier to analyze statically.
+  
+  i Safe fix: Use a literal notation instead.
+  
+     1  1 │   // should generate diagnostics
+     2  2 │   const a = foo()
+     3    │ - new·RegExp("ab").test(s)
+        3 │ + ;/ab/.test(s)
+     4  4 │   
+     5  5 │   const b = foo()
+  
+
+```
+
+```
+invalidAsi.js:6:1 lint/complexity/useRegexLiterals  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Use a regular expression literal instead of the RegExp constructor.
+  
+    5 │ const b = foo()
+  > 6 │ RegExp("cd", "g").exec(s)
+      │ ^^^^^^^^^^^^^^^^^
+    7 │ 
+    8 │ foo
+  
+  i Regular expression literals avoid some escaping required in a string literal, and are easier to analyze statically.
+  
+  i Safe fix: Use a literal notation instead.
+  
+     4  4 │   
+     5  5 │   const b = foo()
+     6    │ - RegExp("cd",·"g").exec(s)
+        6 │ + ;/cd/g.exec(s)
+     7  7 │   
+     8  8 │   foo
+  
+
+```
+
+```
+invalidAsi.js:10:1 lint/complexity/useRegexLiterals  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Use a regular expression literal instead of the RegExp constructor.
+  
+     8 │ foo
+     9 │ // comment
+  > 10 │ new RegExp("ef").test(s)
+       │ ^^^^^^^^^^^^^^^^
+    11 │ 
+    12 │ function nested() {
+  
+  i Regular expression literals avoid some escaping required in a string literal, and are easier to analyze statically.
+  
+  i Safe fix: Use a literal notation instead.
+  
+     8  8 │   foo
+     9  9 │   // comment
+    10    │ - new·RegExp("ef").test(s)
+       10 │ + ;/ef/.test(s)
+    11 11 │   
+    12 12 │   function nested() {
+  
+
+```
+
+```
+invalidAsi.js:14:2 lint/complexity/useRegexLiterals  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Use a regular expression literal instead of the RegExp constructor.
+  
+    12 │ function nested() {
+    13 │ 	foo
+  > 14 │ 	new RegExp("gh").test(s)
+       │ 	^^^^^^^^^^^^^^^^
+    15 │ }
+    16 │ 
+  
+  i Regular expression literals avoid some escaping required in a string literal, and are easier to analyze statically.
+  
+  i Safe fix: Use a literal notation instead.
+  
+    12 12 │   function nested() {
+    13 13 │     foo
+    14    │ - → new·RegExp("gh").test(s)
+       14 │ + → ;/gh/.test(s)
+    15 15 │   }
+    16 16 │   
+  
+
+```
+
+```
+invalidAsi.js:18:1 lint/complexity/useRegexLiterals  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Use a regular expression literal instead of the RegExp constructor.
+  
+    17 │ foo
+  > 18 │ new RegExp("ij").test(s) // comment
+       │ ^^^^^^^^^^^^^^^^
+    19 │ 
+    20 │ foo;
+  
+  i Regular expression literals avoid some escaping required in a string literal, and are easier to analyze statically.
+  
+  i Safe fix: Use a literal notation instead.
+  
+    16 16 │   
+    17 17 │   foo
+    18    │ - new·RegExp("ij").test(s)·//·comment
+       18 │ + ;/ij/.test(s)·//·comment
+    19 19 │   
+    20 20 │   foo;
+  
+
+```
+
+```
+invalidAsi.js:21:1 lint/complexity/useRegexLiterals  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Use a regular expression literal instead of the RegExp constructor.
+  
+    20 │ foo;
+  > 21 │ new RegExp("kl").test(s)
+       │ ^^^^^^^^^^^^^^^^
+    22 │ 
+    23 │ {
+  
+  i Regular expression literals avoid some escaping required in a string literal, and are easier to analyze statically.
+  
+  i Safe fix: Use a literal notation instead.
+  
+    19 19 │   
+    20 20 │   foo;
+    21    │ - new·RegExp("kl").test(s)
+       21 │ + /kl/.test(s)
+    22 22 │   
+    23 23 │   {
+  
+
+```
+
+```
+invalidAsi.js:24:2 lint/complexity/useRegexLiterals  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Use a regular expression literal instead of the RegExp constructor.
+  
+    23 │ {
+  > 24 │ 	new RegExp("mn").test(s)
+       │ 	^^^^^^^^^^^^^^^^
+    25 │ }
+    26 │ 
+  
+  i Regular expression literals avoid some escaping required in a string literal, and are easier to analyze statically.
+  
+  i Safe fix: Use a literal notation instead.
+  
+    22 22 │   
+    23 23 │   {
+    24    │ - → new·RegExp("mn").test(s)
+       24 │ + → /mn/.test(s)
+    25 25 │   }
+    26 26 │   
+  
+
+```
